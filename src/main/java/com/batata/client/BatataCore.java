@@ -6,7 +6,6 @@ import java.io.FileOutputStream;
 import java.util.Map;
 import java.util.Properties;
 
-import net.minecraft.launchwrapper.Launch;
 import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 
 @IFMLLoadingPlugin.Name("BatataCore")
@@ -42,18 +41,10 @@ public class BatataCore implements IFMLLoadingPlugin {
                 p.load(in);
                 in.close();
             }
-            p.setProperty("enabled", "true");
-            p.setProperty("logoTexture", "batataclient:textures/gui/splash.png");
-            p.setProperty("background", "0xFFFFFF");
-            p.setProperty("font", "0x111111");
-            p.setProperty("barBorder", "0xFFC21A");
-            p.setProperty("bar", "0xFFC21A");
-            p.setProperty("barBackground", "0xFFFFFF");
+            p.setProperty("enabled", "false");
             FileOutputStream out = new FileOutputStream(cfg);
             p.store(out, "Batata Client");
             out.close();
-
-            Launch.blackboard.put("optifine.ForgeSplashCompatible", Boolean.TRUE);
         } catch (Exception e) {
             e.printStackTrace();
         }
