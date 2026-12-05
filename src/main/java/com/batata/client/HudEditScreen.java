@@ -80,4 +80,8 @@ public class HudEditScreen extends GuiScreen {
     public boolean doesGuiPauseGame() {
         return false;
     }
+    @Override
+    public void onGuiClosed() {
+        Config.save();
+    }
 }
