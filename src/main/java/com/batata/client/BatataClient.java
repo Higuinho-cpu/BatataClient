@@ -16,11 +16,12 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.input.Keyboard;
 
-@Mod(modid = "batataclient", name = "Batata Client", version = "0.3")
+@Mod(modid = "batataclient", name = "Batata Client", version = "0.4")
 public class BatataClient {
 
     public static final List<Module> modules = new ArrayList<Module>();
@@ -33,6 +34,11 @@ public class BatataClient {
     private KeyBinding menuKey;
 
     @Mod.EventHandler
+    public void preInit(FMLPreInitializationEvent e) {
+        SplashSetup.setup(e.getModConfigurationDirectory());
+    }
+
+    @Mod.EventHandler
     public void init(FMLInitializationEvent e) {
         modules.add(fps);
         modules.add(cps);
@@ -40,7 +46,8 @@ public class BatataClient {
         modules.add(sprint);
         menuKey = new KeyBinding("Batata Menu", Keyboard.KEY_RSHIFT, "Batata Client");
         ClientRegistry.registerKeyBinding(menuKey);
-MinecraftForge.EVENT_BUS.register(new MenuHandler());        MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new MenuHandler());
+        MinecraftForge.EVENT_BUS.register(this);
     }
 
     public static int getCps() {
