@@ -40,7 +40,7 @@ public class BatataClient {
         modules.add(sprint);
         menuKey = new KeyBinding("Batata Menu", Keyboard.KEY_RSHIFT, "Batata Client");
         ClientRegistry.registerKeyBinding(menuKey);
-        MinecraftForge.EVENT_BUS.register(this);
+MinecraftForge.EVENT_BUS.register(new MenuHandler());        MinecraftForge.EVENT_BUS.register(this);
     }
 
     public static int getCps() {
