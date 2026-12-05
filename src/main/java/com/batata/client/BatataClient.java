@@ -8,11 +8,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
-import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.MouseEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -23,45 +20,38 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.input.Keyboard;
 
-@Mod(modid = "batataclient", name = "Batata Client", version = "0.2")
+@Mod(modid = "batataclient", name = "Batata Client", version = "0.3")
 public class BatataClient {
 
     public static final List<Module> modules = new ArrayList<Module>();
-    public static final Module fps = new Module("FPS", true);
-    public static final Module cps = new Module("CPS", true);
-    public static final Module sprint = new Module("Sprint Automatico", false);
-    public static final Module keys = new Module("Keystrokes", true);
+    public static final Module fps = new Module("FPS", true, true, 4, 4);
+    public static final Module cps = new Module("CPS", true, true, 4, 16);
+    public static final Module keys = new Module("Keystrokes", true, true, 4, 30);
+    public static final Module sprint = new Module("Sprint Automatico", false, false, 0, 0);
 
-    private final List<Long> clicks = new ArrayList<Long>();
+    private static final List<Long> clicks = new ArrayList<Long>();
     private KeyBinding menuKey;
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent e) {
         modules.add(fps);
         modules.add(cps);
-        modules.add(sprint);
         modules.add(keys);
+        modules.add(sprint);
         menuKey = new KeyBinding("Batata Menu", Keyboard.KEY_RSHIFT, "Batata Client");
         ClientRegistry.registerKeyBinding(menuKey);
         MinecraftForge.EVENT_BUS.register(this);
     }
 
-    // Botao no menu de pause
-    @SubscribeEvent
-    public void onGuiInit(GuiScreenEvent.InitGuiEvent.Post e) {
-        if (e.gui instanceof GuiIngameMenu) {
-            e.buttonList.add(new GuiButton(9999, 5, 5, 100, 20, "Batata Menu"));
+    public static int getCps() {
+        long now = System.currentTimeMillis();
+        Iterator<Long> it = clicks.iterator();
+        while (it.hasNext()) {
+            if (now - it.next() > 1000) it.remove();
         }
+        return clicks.size();
     }
 
-    @SubscribeEvent
-    public void onGuiAction(GuiScreenEvent.ActionPerformedEvent.Post e) {
-        if (e.gui instanceof GuiIngameMenu && e.button.id == 9999) {
-            Minecraft.getMinecraft().displayGuiScreen(new ModMenuScreen());
-        }
-    }
-
-    // Contagem de cliques (CPS)
     @SubscribeEvent
     public void onMouse(MouseEvent e) {
         if (e.button == 0 && e.buttonstate) {
@@ -69,7 +59,6 @@ public class BatataClient {
         }
     }
 
-    // Tick: atalho do menu + sprint
     @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;
@@ -88,42 +77,35 @@ public class BatataClient {
         }
     }
 
-    // Desenho na tela
     @SubscribeEvent
     public void onText(RenderGameOverlayEvent.Text e) {
         Minecraft mc = Minecraft.getMinecraft();
-        FontRenderer fr = mc.fontRendererObj;
-        int y = 4;
-
-        fr.drawStringWithShadow("Batata Client", 4, y, 0xFFD27F);
-        y += 11;
-
-        if (fps.enabled) {
-            fr.drawStringWithShadow("FPS: " + Minecraft.getDebugFPS(), 4, y, 0xFFFFFF);
-            y += 11;
-        }
-
-        if (cps.enabled) {
-            long now = System.currentTimeMillis();
-            Iterator<Long> it = clicks.iterator();
-            while (it.hasNext()) {
-                if (now - it.next() > 1000) it.remove();
-            }
-            fr.drawStringWithShadow("CPS: " + clicks.size(), 4, y, 0xFFFFFF);
-            y += 11;
-        }
-
-        if (keys.enabled) {
-            GameSettings gs = mc.gameSettings;
-            drawKey(fr, "W", 30, y, gs.keyBindForward.isKeyDown());
-            drawKey(fr, "A", 8, y + 22, gs.keyBindLeft.isKeyDown());
-            drawKey(fr, "S", 30, y + 22, gs.keyBindBack.isKeyDown());
-            drawKey(fr, "D", 52, y + 22, gs.keyBindRight.isKeyDown());
+        if (mc.currentScreen instanceof HudEditScreen) return;
+        for (Module m : modules) {
+            if (m.hasHud && m.enabled) draw(m, mc);
         }
     }
 
-    private void drawKey(FontRenderer fr, String s, int x, int y, boolean down) {
+    public static void draw(Module m, Minecraft mc) {
+        FontRenderer fr = mc.fontRendererObj;
+        if (m == keys) {
+            GameSettings gs = mc.gameSettings;
+            m.w = 66;
+            m.h = 42;
+            drawKey(fr, m, "W", m.x + 23, m.y, gs.keyBindForward.isKeyDown());
+            drawKey(fr, m, "A", m.x, m.y + 22, gs.keyBindLeft.isKeyDown());
+            drawKey(fr, m, "S", m.x + 23, m.y + 22, gs.keyBindBack.isKeyDown());
+            drawKey(fr, m, "D", m.x + 46, m.y + 22, gs.keyBindRight.isKeyDown());
+            return;
+        }
+        String t = (m == fps) ? "FPS: " + Minecraft.getDebugFPS() : "CPS: " + getCps();
+        m.w = fr.getStringWidth(t);
+        m.h = 8;
+        fr.drawString(t, m.x, m.y, m.color(), m.shadow);
+    }
+
+    private static void drawKey(FontRenderer fr, Module m, String s, int x, int y, boolean down) {
         Gui.drawRect(x, y, x + 20, y + 20, down ? 0xAAFFFFFF : 0x88000000);
-        fr.drawString(s, x + 7, y + 6, down ? 0x000000 : 0xFFFFFF);
+        fr.drawString(s, x + 7, y + 6, down ? 0x000000 : m.color(), m.shadow && !down);
     }
 }
