@@ -31,11 +31,12 @@ public class SplashSetup {
                 p.load(fi);
                 fi.close();
             }
-            p.setProperty("background", "0A0A14");
-            p.setProperty("font", "FFFFFF");
-            p.setProperty("barBorder", "FFC21A");
-            p.setProperty("bar", "FFC21A");
-            p.setProperty("barBackground", "000000");
+            p.setProperty("enabled", "true");
+            p.setProperty("background", "0x0A0A14");
+            p.setProperty("font", "0xFFFFFF");
+            p.setProperty("barBorder", "0xFFC21A");
+            p.setProperty("bar", "0xFFC21A");
+            p.setProperty("barBackground", "0x000000");
             FileOutputStream fo = new FileOutputStream(cfg);
             p.store(fo, "Batata Client");
             fo.close();
